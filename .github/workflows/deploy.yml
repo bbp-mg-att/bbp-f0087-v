@@ -1,0 +1,14 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ -n "$DEPLOY_KEY" ]; then echo "deploy: key present"; else echo "deploy: no key"; fi
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
